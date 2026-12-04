@@ -77,10 +77,9 @@ public class CrackedCommand extends ToggleCommand {
                 );
 
                 plugin.getScheduler().getSyncExecutor().execute(() -> {
+                    // remove-premium was already sent above
                     if (plugin.getCore().getConfig().getBoolean("kick-toggle", true)) {
                         player.kickPlayer(plugin.getCore().getMessage("remove-premium"));
-                    } else {
-                        plugin.getCore().sendLocaleMessage("add-premium", sender);
                     }
                 });
             });

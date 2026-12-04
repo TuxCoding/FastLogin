@@ -80,13 +80,7 @@ public class AsyncToggleMessage implements Runnable {
         core.getPlugin().getProxy().getEventManager().fire(
             new VelocityFastLoginPremiumToggleEvent(playerProfile, reason));
 
-        if (isPlayerSender && core.getConfig().getBoolean("kick-toggle", true)) {
-            TextComponent msg = LegacyComponentSerializer.legacyAmpersand()
-                .deserialize(core.getMessage("remove-premium"));
-            sender.disconnect(msg);
-        } else {
-            sendMessage("remove-premium");
-        }
+        kickOrSendMessage(reason, "remove-premium");
     }
 
     private void activatePremium() {
@@ -102,7 +96,17 @@ public class AsyncToggleMessage implements Runnable {
             ? PremiumToggleReason.COMMAND_OTHER : PremiumToggleReason.COMMAND_SELF;
         core.getPlugin().getProxy().getEventManager().fire(
             new VelocityFastLoginPremiumToggleEvent(playerProfile, reason));
-        sendMessage("add-premium");
+        kickOrSendMessage(reason, "add-premium");
+    }
+
+    private void kickOrSendMessage(PremiumToggleReason reason, String localeId) {
+        // only kick the player whose own login mode changed, not an admin toggling someone else
+        if (reason == PremiumToggleReason.COMMAND_SELF && core.getConfig().getBoolean("kick-toggle", true)) {
+            TextComponent msg = LegacyComponentSerializer.legacyAmpersand().deserialize(core.getMessage(localeId));
+            sender.disconnect(msg);
+        } else {
+            sendMessage(localeId);
+        }
     }
 
     private void sendMessage(String localeId) {
